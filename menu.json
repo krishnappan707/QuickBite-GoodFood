@@ -1,0 +1,50 @@
+[
+  {
+    "id": 1,
+    "name": "Cold Brew Espresso",
+    "category": "Coffee",
+    "image": "coldbrew.jpg",
+    "price": 140,
+    "available": true
+  },
+  {
+    "id": 2,
+    "name": "Caramel Cappuccino",
+    "category": "Coffee",
+    "image": "capa.webp",
+    "price": 180,
+    "available": true
+  },
+  {
+    "id": 3,
+    "name": "Crispy Cheese Nachos",
+    "category": "Snacks",
+    "image": "nachos.avif",
+    "price": 160,
+    "available": true
+  },
+  {
+    "id": 4,
+    "name": "Peri-Peri Fries",
+    "category": "Snacks",
+    "image": "peri.jpeg",
+    "price": 120,
+    "available": true
+  },
+  {
+    "id": 5,
+    "name": "Grilled Paneer Wrap",
+    "category": "Meals",
+    "image": "panner.jpeg",
+    "price": 220,
+    "available": true
+  },
+  {
+    "id": 6,
+    "name": "Smoky Chicken Bowl",
+    "category": "Meals",
+    "image": "sm chi.jpeg",
+    "price": 260,
+    "available": true
+  }
+]
