@@ -1,84 +1,201 @@
 import { fetchMenu } from "./api.js";
 import { renderMenuCards, renderFilters } from "./ui.js";
+import { formatPrice, calculateTotal } from "./utils.js";
 
 let menuItems = [];
 let selectedCategory = "All";
 
-const searchInput = document.querySelector("#menu-search");
-const menuGrid = document.querySelector("#menu-grid");
-const filters = document.querySelector("#category-filters");
-const resultCount = document.querySelector("#result-count");
-const menuMessage = document.querySelector("#menu-message");
-const themeToggle = document.querySelector("#theme-toggle");
+const find = (selector) => document.querySelector(selector);
+const searchInput = find("#menu-search");
+const menuGrid = find("#menu-grid");
+const filters = find("#category-filters");
+const resultCount = find("#result-count");
+const menuMessage = find("#menu-message");
+const themeToggle = find("#theme-toggle");
+const comboTable = find("#combo-table-body");
+const foodSelect = find("#food-item");
+const quantityInput = find("#quantity");
+const bill = find("#estimated-bill");
+const orderForm = find("#order-form");
+const feedback = find("#order-feedback");
+const recent = find("#recent-orders");
+const empty = find("#recent-empty");
+
+const combos = [
+  { id: "desk-reset", name: "Desk Reset", itemIds: [1, 3], discount: 30 },
+  { id: "green-room-lunch", name: "Green Room Lunch", itemIds: [2, 5], discount: 40 },
+  { id: "full-plate-finish", name: "Full Plate Finish", itemIds: [6, 4], discount: 40 }
+];
 
 function showMenu() {
   const search = searchInput.value.trim().toLowerCase();
-
-  const filtered = menuItems.filter((item) => {
-    const matchesCategory =
-      selectedCategory === "All" || item.category === selectedCategory;
-
-    const matchesSearch =
-      `${item.name} ${item.category}`.toLowerCase().includes(search);
-
-    return matchesCategory && matchesSearch;
+  const filtered = menuItems.filter(({ name, category }) => {
+    const matchesCategory = selectedCategory === "All" || category === selectedCategory;
+    return matchesCategory && `${name} ${category}`.toLowerCase().includes(search);
   });
-
   renderMenuCards(filtered);
   renderFilters(menuItems, selectedCategory);
-
   resultCount.textContent = `${filtered.length} items`;
-  menuMessage.textContent =
-    filtered.length ? "" : "No matching items found.";
+  menuMessage.textContent = filtered.length ? "" : "No matching items found.";
+}
+
+function comboDetails(combo) {
+  const items = combo.itemIds.map((id) => menuItems.find((item) => item.id === id)).filter(Boolean);
+  const regularPrice = items.reduce((sum, item) => sum + Number(item.price), 0);
+  return {
+    items,
+    regularPrice,
+    price: Math.max(0, regularPrice - combo.discount),
+    available: items.length === combo.itemIds.length && items.every((item) => item.available)
+  };
+}
+
+function renderCombos() {
+  comboTable.innerHTML = combos.map((combo) => {
+    const details = comboDetails(combo);
+    const names = details.items.map((item) => item.name).join(" + ");
+    return `<tr>
+      <td>${combo.name}</td><td>${names}</td>
+      <td>${formatPrice(details.regularPrice)}</td><td>${formatPrice(details.price)}</td>
+      <td><button type="button" class="combo-order-button" data-combo="${combo.id}"
+        ${details.available ? "" : "disabled"}>Choose pairing</button></td>
+    </tr>`;
+  }).join("");
+}
+
+function renderFoodOptions() {
+  const items = menuItems.map(({ id, name, price, available }) =>
+    `<option value="item:${id}" ${available ? "" : "disabled"}>${name} — ${formatPrice(price)}</option>`
+  ).join("");
+  const pairings = combos.map((combo) => {
+    const { price, available } = comboDetails(combo);
+    return `<option value="combo:${combo.id}" ${available ? "" : "disabled"}>${combo.name} — ${formatPrice(price)}</option>`;
+  }).join("");
+  foodSelect.innerHTML = `<option value="">Select an item or combo</option>
+    <optgroup label="Menu items">${items}</optgroup>
+    <optgroup label="House pairings">${pairings}</optgroup>`;
+}
+
+function getSelection() {
+  const [kind, id] = foodSelect.value.split(":");
+  if (kind === "item") {
+    const item = menuItems.find((entry) => String(entry.id) === id);
+    return item?.available ? item : null;
+  }
+  if (kind === "combo") {
+    const combo = combos.find((entry) => entry.id === id);
+    if (!combo) return null;
+    const details = comboDetails(combo);
+    return details.available ? { name: combo.name, price: details.price } : null;
+  }
+  return null;
+}
+
+function updateBill() {
+  const selection = getSelection();
+  const quantity = Number(quantityInput.value);
+  bill.textContent = formatPrice(selection && quantity > 0 ? calculateTotal(selection.price, quantity) : 0);
+}
+
+function goToOrder(value) {
+  foodSelect.value = value;
+  updateBill();
+  find("#order").scrollIntoView({ behavior: "smooth" });
 }
 
 filters.addEventListener("click", (event) => {
   const button = event.target.closest("[data-category]");
   if (!button) return;
-
   selectedCategory = button.dataset.category;
   showMenu();
 });
-
 searchInput.addEventListener("input", showMenu);
-
 menuGrid.addEventListener("click", (event) => {
   const button = event.target.closest("[data-id]");
-  if (!button) return;
-
-  const select = document.querySelector("#food-item");
-  select.value = `item:${button.dataset.id}`;
-  select.dispatchEvent(new Event("change"));
-
-  document.querySelector("#order").scrollIntoView({
-    behavior: "smooth"
-  });
+  if (button) goToOrder(`item:${button.dataset.id}`);
 });
+comboTable.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-combo]");
+  if (button) goToOrder(`combo:${button.dataset.combo}`);
+});
+foodSelect.addEventListener("change", updateBill);
+quantityInput.addEventListener("input", updateBill);
 
 function setTheme(theme) {
   document.documentElement.dataset.theme = theme;
   localStorage.setItem("quickbite-theme", theme);
+  themeToggle.textContent = theme === "dark" ? "Light mode" : "Dark mode";
+}
+themeToggle.addEventListener("click", () => {
+  setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+});
 
-  themeToggle.textContent =
-    theme === "dark" ? "Light mode" : "Dark mode";
+function loadOrders() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("quickbite-orders") || "[]");
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+}
+let orders = loadOrders();
+
+function renderOrders() {
+  recent.replaceChildren();
+  empty.hidden = orders.length > 0;
+  [...orders].reverse().forEach((order) => {
+    const card = document.createElement("article");
+    card.className = "recent-order-card";
+    const title = document.createElement("h3");
+    title.textContent = `${order.customerName} ordered ${order.itemName} × ${order.quantity}`;
+    const details = document.createElement("p");
+    details.textContent = `${formatPrice(order.total)} · ${new Date(order.placedAt).toLocaleString()}`;
+    card.append(title, details);
+    recent.append(card);
+  });
 }
 
-themeToggle.addEventListener("click", () => {
-  const current = document.documentElement.dataset.theme;
-  setTheme(current === "dark" ? "light" : "dark");
+orderForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const selection = getSelection();
+  const quantity = Number(quantityInput.value);
+  const customerName = find("#customer-name").value.trim();
+  if (!selection || !customerName || !Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
+    feedback.textContent = "Enter a name, select an item and choose a quantity from 1 to 99.";
+    return;
+  }
+  const total = calculateTotal(selection.price, quantity);
+  orders.push({ customerName, itemName: selection.name, quantity, total, placedAt: new Date().toISOString() });
+  localStorage.setItem("quickbite-orders", JSON.stringify(orders));
+  renderOrders();
+  feedback.textContent = `Order placed successfully! Total: ${formatPrice(total)}`;
+  orderForm.reset();
+  updateBill();
+});
+
+find("#clear-orders").addEventListener("click", () => {
+  orders = [];
+  localStorage.removeItem("quickbite-orders");
+  renderOrders();
+  feedback.textContent = "Recent orders cleared.";
 });
 
 async function startApp() {
-  const savedTheme = localStorage.getItem("quickbite-theme");
-  setTheme(savedTheme === "dark" ? "dark" : "light");
-
+  setTheme(localStorage.getItem("quickbite-theme") === "dark" ? "dark" : "light");
+  renderOrders();
   try {
     menuItems = await fetchMenu();
     showMenu();
+    renderCombos();
+    renderFoodOptions();
   } catch (error) {
+    resultCount.textContent = "Menu unavailable";
     menuMessage.textContent = "Could not load the menu.";
+    comboTable.textContent = "Could not load pairings.";
+    foodSelect.innerHTML = '<option value="">Menu unavailable</option>';
     console.error(error);
+  } finally {
+    menuGrid.setAttribute("aria-busy", "false");
   }
 }
-
 startApp();
