@@ -5,7 +5,8 @@
     "category": "Coffee",
     "image": "coldbrew.jpg",
     "price": 140,
-    "available": true
+    "available": true,
+    "description": "Slow-brewed coffee served over ice with a rich, smooth flavour and a refreshing finish."
   },
   {
     "id": 2,
@@ -13,7 +14,8 @@
     "category": "Coffee",
     "image": "capa.webp",
     "price": 180,
-    "available": true
+    "available": true,
+    "description": "A warm espresso topped with silky milk foam and a sweet caramel drizzle."
   },
   {
     "id": 3,
@@ -21,7 +23,8 @@
     "category": "Snacks",
     "image": "nachos.avif",
     "price": 160,
-    "available": true
+    "available": true,
+    "description": "Crunchy tortilla chips layered with melted cheese, jalapeños and fresh herbs."
   },
   {
     "id": 4,
@@ -29,7 +32,8 @@
     "category": "Snacks",
     "image": "peri.jpeg",
     "price": 120,
-    "available": true
+    "available": true,
+    "description": "Golden, crispy fries tossed in smoky peri-peri seasoning for a spicy kick."
   },
   {
     "id": 5,
@@ -37,7 +41,8 @@
     "category": "Meals",
     "image": "panner.jpeg",
     "price": 220,
-    "available": true
+    "available": true,
+    "description": "Spiced grilled paneer and colourful vegetables wrapped in a warm, toasted flatbread."
   },
   {
     "id": 6,
@@ -45,6 +50,7 @@
     "category": "Meals",
     "image": "sm chi.jpeg",
     "price": 260,
-    "available": true
+    "available": true,
+    "description": "Smoky seasoned chicken served with fresh vegetables and a hearty rice base."
   }
 ]

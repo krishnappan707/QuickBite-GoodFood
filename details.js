@@ -39,6 +39,8 @@ async function showDetails() {
     photo.alt = name;
 
     document.querySelector("#detail-name").textContent = name;
+    document.querySelector("#detail-description").textContent =
+      item.description || "No description available.";
     document.querySelector("#detail-category").textContent = category;
     document.querySelector("#detail-price").textContent = formatPrice(price);
     document.querySelector("#detail-availability").textContent =

@@ -18,7 +18,11 @@ export function renderMenuCards(items) {
             </span>
           </div>
 
-          <h3>${name}</h3>
+          <h3>
+              <a class="item-details-link" href="./details.html?id=${id}">
+              ${name}
+              </a>
+          </h3>
 
           <div class="card-bottom">
             <span class="price">${formatPrice(price)}</span>
