@@ -20,6 +20,7 @@ const orderForm = find("#order-form");
 const feedback = find("#order-feedback");
 const recent = find("#recent-orders");
 const empty = find("#recent-empty");
+const priceSort = document.querySelector("#price-sort");
 
 const combos = [
   { id: "desk-reset", name: "Desk Reset", itemIds: [1, 3], discount: 30 },
@@ -29,14 +30,33 @@ const combos = [
 
 function showMenu() {
   const search = searchInput.value.trim().toLowerCase();
+
   const filtered = menuItems.filter(({ name, category }) => {
-    const matchesCategory = selectedCategory === "All" || category === selectedCategory;
-    return matchesCategory && `${name} ${category}`.toLowerCase().includes(search);
+    const matchesCategory =
+      selectedCategory === "All" ||
+      category === selectedCategory;
+
+    const matchesSearch =
+      `${name} ${category}`.toLowerCase().includes(search);
+
+    return matchesCategory && matchesSearch;
   });
-  renderMenuCards(filtered);
+
+  let sorted = [...filtered];
+
+  if (priceSort.value === "low") {
+    sorted = [...filtered].sort((a, b) => a.price - b.price);
+  } else if (priceSort.value === "high") {
+    sorted = [...filtered].sort((a, b) => b.price - a.price);
+  }
+
+  renderMenuCards(sorted);
   renderFilters(menuItems, selectedCategory);
-  resultCount.textContent = `${filtered.length} items`;
-  menuMessage.textContent = filtered.length ? "" : "No matching items found.";
+
+  resultCount.textContent = `${sorted.length} items`;
+  menuMessage.textContent = sorted.length
+    ? ""
+    : "No matching items found.";
 }
 
 function comboDetails(combo) {
@@ -109,7 +129,17 @@ filters.addEventListener("click", (event) => {
   selectedCategory = button.dataset.category;
   showMenu();
 });
-searchInput.addEventListener("input", showMenu);
+function debounce(callback, delay) {
+  let timer;
+
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => callback(...args), delay);
+  };
+}
+
+searchInput.addEventListener("input", debounce(showMenu, 300));
+priceSort.addEventListener("change", showMenu);
 menuGrid.addEventListener("click", (event) => {
   const button = event.target.closest("[data-id]");
   if (button) goToOrder(`item:${button.dataset.id}`);

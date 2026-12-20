@@ -47,7 +47,14 @@
         </div>
         <div class="menu-tools">
           <div class="filters" id="category-filters" aria-label="Filter menu by category"></div>
-          <label class="search-box"><span class="search-icon" aria-hidden="true">⌕</span><span class="visually-hidden">Search the menu</span><input id="menu-search" type="search" placeholder="Search the menu" autocomplete="off" /></label>
+          <label class="search-box"><span class="search-icon" aria-hidden="true">⌕</span><span class="visually-hidden">Search the menu</span>
+            <input id="menu-search" type="search" placeholder="Search the menu" autocomplete="off" /></label>
+          <label for="price-sort" class="visually-hidden">Sort by price</label>
+          <select id="price-sort" class="price-sort">
+            <option value="default">Sort by</option>
+            <option value="low">Price: Low to High</option>
+            <option value="high">Price: High to Low</option>
+          </select>
         </div>
         <p class="result-count" id="result-count" aria-live="polite">Loading menu…</p>
         <div class="menu-grid" id="menu-grid" aria-live="polite" aria-busy="true"></div>
