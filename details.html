@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Menu Details | QuickBite</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script type="module" src="./details.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./index.html">QuickBite</a>
+    <nav class="top-nav">
+      <a class="top-link" href="./index.html#menu">Back to menu</a>
+      <button id="theme-toggle" type="button">Dark mode</button>
+    </nav>
+  </header>
+
+  <main class="details-page">
+    <p id="details-message" role="status">Loading item...</p>
+
+    <article id="item-details" hidden>
+      <img id="detail-image" class="detail-image" alt="" />
+      <p id="detail-category" class="category-tag"></p>
+      <h1 id="detail-name"></h1>
+      <p id="detail-price" class="price"></p>
+      <p id="detail-availability"></p>
+      <a class="top-link" href="./index.html#menu">Explore more items →</a>
+    </article>
+  </main>
+</body>
+</html>
