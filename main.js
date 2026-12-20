@@ -185,8 +185,7 @@ function renderOrders() {
   });
 }
 
-orderForm.addEventListener("submit", (event) => {
-  const modal = document.querySelector("#confirm-modal");
+const modal = document.querySelector("#confirm-modal");
 const modalSummary = document.querySelector("#modal-summary");
 const closeModal = document.querySelector("#close-modal");
 const cancelOrder = document.querySelector("#cancel-order");
@@ -291,7 +290,6 @@ confirmOrder.addEventListener("click", () => {
   orderForm.reset();
   updateBill();
   showToast("Added to cart!");
-});
 });
 
 find("#clear-orders").addEventListener("click", () => {
