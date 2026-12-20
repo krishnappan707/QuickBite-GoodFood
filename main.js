@@ -186,21 +186,112 @@ function renderOrders() {
 }
 
 orderForm.addEventListener("submit", (event) => {
+  const modal = document.querySelector("#confirm-modal");
+const modalSummary = document.querySelector("#modal-summary");
+const closeModal = document.querySelector("#close-modal");
+const cancelOrder = document.querySelector("#cancel-order");
+const confirmOrder = document.querySelector("#confirm-order");
+const toast = document.querySelector("#toast");
+
+let pendingOrder = null;
+let toastTimer;
+
+function showToast(message) {
+  clearTimeout(toastTimer);
+
+  toast.textContent = message;
+  toast.hidden = false;
+
+  toastTimer = setTimeout(() => {
+    toast.hidden = true;
+  }, 3000);
+}
+
+orderForm.addEventListener("submit", (event) => {
   event.preventDefault();
+
   const selection = getSelection();
   const quantity = Number(quantityInput.value);
-  const customerName = find("#customer-name").value.trim();
-  if (!selection || !customerName || !Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
-    feedback.textContent = "Enter a name, select an item and choose a quantity from 1 to 99.";
+  const customerName = document
+    .querySelector("#customer-name")
+    .value.trim();
+
+  if (
+    !selection ||
+    !customerName ||
+    !Number.isInteger(quantity) ||
+    quantity < 1 ||
+    quantity > 99
+  ) {
+    feedback.textContent = "Please enter valid order details.";
     return;
   }
+
   const total = calculateTotal(selection.price, quantity);
-  orders.push({ customerName, itemName: selection.name, quantity, total, placedAt: new Date().toISOString() });
-  localStorage.setItem("quickbite-orders", JSON.stringify(orders));
+
+  pendingOrder = {
+    customerName,
+    itemName: selection.name,
+    quantity,
+    total,
+    placedAt: new Date().toISOString()
+  };
+
+  modalSummary.textContent =
+    `${selection.name} × ${quantity} — ${formatPrice(total)}`;
+
+  modal.showModal();
+});
+
+closeModal.addEventListener("click", () => {
+  modal.close();
+});
+
+cancelOrder.addEventListener("click", () => {
+  modal.close();
+});
+
+// Close when clicking outside the modal
+modal.addEventListener("click", (event) => {
+  const bounds = modal.getBoundingClientRect();
+
+  const outside =
+    event.clientX < bounds.left ||
+    event.clientX > bounds.right ||
+    event.clientY < bounds.top ||
+    event.clientY > bounds.bottom;
+
+  if (event.target === modal && outside) {
+    modal.close();
+  }
+});
+
+// Escape also closes a native dialog
+modal.addEventListener("close", () => {
+  pendingOrder = null;
+});
+
+// Save only after confirmation
+confirmOrder.addEventListener("click", () => {
+  if (!pendingOrder) return;
+
+  orders.push(pendingOrder);
+
+  localStorage.setItem(
+    "quickbite-orders",
+    JSON.stringify(orders)
+  );
+
   renderOrders();
-  feedback.textContent = `Order placed successfully! Total: ${formatPrice(total)}`;
+
+  feedback.textContent =
+    `Order confirmed! Total: ${formatPrice(pendingOrder.total)}`;
+
+  modal.close();
   orderForm.reset();
   updateBill();
+  showToast("Added to cart!");
+});
 });
 
 find("#clear-orders").addEventListener("click", () => {
