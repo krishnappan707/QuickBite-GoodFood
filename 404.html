@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Page not found | QuickBite</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 20px; background: #f8f5ef; color: #242621; font-family: system-ui, sans-serif; }
+      main { width: min(100%, 510px); padding: clamp(24px, 6vw, 48px); border: 1px solid #e6e2d9; border-radius: 20px; background: #fffefa; box-shadow: 0 12px 36px #315a4317; }
+      .brand { color: #315a43; font-weight: 800; font-size: 1.4rem; margin: 0; }
+      .dot { color: #829d27; }
+      .code { display: inline-block; margin: 28px 0 8px; padding: 6px 12px; border-radius: 20px; background: #e9efdf; color: #315a43; font-weight: 700; }
+      h1 { margin: 8px 0; font-size: clamp(2rem, 8vw, 3.4rem); line-height: 1.05; }
+      p { line-height: 1.6; }
+      a { display: inline-block; margin-top: 12px; padding: 12px 20px; border-radius: 10px; background: #315a43; color: white; font-weight: 700; text-decoration: none; }
+      a:focus-visible { outline: 3px solid #829d27; outline-offset: 4px; }
+      @media (prefers-color-scheme: dark) {
+        body { background: #18211b; color: #eff4ed; }
+        main { background: #223028; border-color: #405247; }
+        .brand { color: #a4cfaf; }
+        a { background: #a4cfaf; color: #18211b; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="brand">QuickBite<span class="dot">.</span></p>
+      <p class="code">Error 404</p>
+      <h1>Page not found</h1>
+      <p>We couldn’t find this page. Head back to QuickBite to explore the menu.</p>
+      <a id="home-link" href="./index.html">Back to home</a>
+    </main>
+    <script>
+      const firstSegment = location.pathname.split("/").filter(Boolean)[0];
+      const isProjectPage = location.hostname.endsWith(".github.io") && firstSegment && !firstSegment.includes(".");
+      document.querySelector("#home-link").href = isProjectPage ? `/${firstSegment}/index.html` : "/index.html";
+    </script>
+  </body>
+</html>

@@ -1,3 +1,13 @@
+import {
+  addToCart,
+  removeFromCart,
+  getCart,
+  getCartTotal,
+  getCartCustomer,
+  setCartCustomer,
+  clearCart,
+  changeCartQuantity
+} from "./cart.js";
 import { fetchMenu } from "./api.js";
 import { renderMenuCards, renderFilters } from "./ui.js";
 import { formatPrice, calculateTotal } from "./utils.js";
@@ -177,7 +187,9 @@ function renderOrders() {
     const card = document.createElement("article");
     card.className = "recent-order-card";
     const title = document.createElement("h3");
-    title.textContent = `${order.customerName} ordered ${order.itemName} × ${order.quantity}`;
+    title.textContent = order.items
+  ? `${order.customerName} ordered ${order.itemName}`
+  : `${order.customerName} ordered ${order.itemName} × ${order.quantity}`;
     const details = document.createElement("p");
     details.textContent = `${formatPrice(order.total)} · ${new Date(order.placedAt).toLocaleString()}`;
     card.append(title, details);
@@ -206,39 +218,145 @@ function showToast(message) {
   }, 3000);
 }
 
-orderForm.addEventListener("submit", (event) => {
-  event.preventDefault();
+function renderCart() {
+  const list = find("#cart-list");
+  list.replaceChildren();
+  const items = getCart();
+  find("#cart-customer").textContent = items.length ? (getCartCustomer() || "Name needed") : "—";
+  find("#checkout-button").disabled = items.length === 0;
+  find("#clear-cart").disabled = items.length === 0;
 
-  const selection = getSelection();
-  const quantity = Number(quantityInput.value);
-  const customerName = document
-    .querySelector("#customer-name")
-    .value.trim();
+  items.forEach((item) => {
+    const row = document.createElement("li");
+    row.className = "cart-row";
+    const label = document.createElement("span");
+    label.textContent =
+      `${item.name} × ${item.qty} — ${formatPrice(item.price * item.qty)} `;
 
-  if (
-    !selection ||
-    !customerName ||
-    !Number.isInteger(quantity) ||
-    quantity < 1 ||
-    quantity > 99
-  ) {
-    feedback.textContent = "Please enter valid order details.";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "remove-cart-button";
+    button.textContent = "Remove";
+    button.setAttribute("aria-label", `Remove ${item.name} from cart`);
+    button.dataset.key = item.key;
+    button.dataset.action = "remove";
+
+    const controls = document.createElement("div");
+    controls.className = "cart-quantity-controls";
+    for (const [action, symbol, disabled] of [
+      ["decrease", "−", item.qty <= 1],
+      ["increase", "+", item.qty >= 99]
+    ]) {
+      const control = document.createElement("button");
+      control.type = "button";
+      control.textContent = symbol;
+      control.dataset.key = item.key;
+      control.dataset.action = action;
+      control.disabled = disabled;
+      control.setAttribute("aria-label", `${action === "increase" ? "Increase" : "Decrease"} quantity of ${item.name}`);
+      controls.append(control);
+    }
+    controls.append(button);
+
+    row.append(label, controls);
+    list.append(row);
+  });
+
+  if (items.length === 0) {
+    const message = document.createElement("li");
+    message.className = "cart-empty";
+    message.textContent = "Your cart is empty. Add a food item to get started.";
+    list.append(message);
+  }
+
+  find("#cart-total").textContent = formatPrice(getCartTotal());
+}
+
+find("#add-to-cart").addEventListener("click", () => {
+  const nameInput = find("#customer-name");
+  const customerName = nameInput.value.trim();
+  if (!customerName) {
+    feedback.textContent = "Enter your name before adding to the cart.";
+    nameInput.focus();
+    return;
+  }
+  const item = getSelection();
+  const qty = Number(quantityInput.value);
+
+  if (!item || !Number.isInteger(qty) || qty < 1 || qty > 99) {
+    feedback.textContent = "Select an item and enter a valid quantity.";
     return;
   }
 
-  const total = calculateTotal(selection.price, quantity);
+  setCartCustomer(customerName);
+  if (!addToCart(foodSelect.value, item, qty)) {
+    feedback.textContent = "A cart item can have at most 99 units.";
+    return;
+  }
+  renderCart();
+  feedback.textContent = "";
+  showToast("Added to cart!");
+});
+
+find("#cart-list").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-key]");
+  if (!button) return;
+
+  const { key, action } = button.dataset;
+  if (action === "remove") removeFromCart(key);
+  else if (action === "increase" || action === "decrease") {
+    changeCartQuantity(key, action === "increase" ? 1 : -1);
+  } else return;
+  renderCart();
+  if (action !== "remove") {
+    const controls = [...find("#cart-list").querySelectorAll("button[data-key]")];
+    const sameItem = controls.filter((control) => control.dataset.key === key && !control.disabled);
+    (sameItem.find((control) => control.dataset.action === action) || sameItem[0])?.focus();
+  }
+});
+
+find("#clear-cart").addEventListener("click", () => {
+  if (!getCart().length || !window.confirm("Clear all items from your cart?")) return;
+  clearCart();
+  renderCart();
+  showToast("Cart cleared.");
+});
+
+find("#customer-name").value = getCartCustomer();
+find("#customer-name").addEventListener("input", (event) => {
+  if (getCart().length) {
+    setCartCustomer(event.target.value.trim());
+    renderCart();
+  }
+});
+renderCart();
+
+orderForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const items = getCart();
+  const customerName = getCartCustomer();
+
+  if (!customerName || items.length === 0) {
+    feedback.textContent = "Enter your name and add at least one item.";
+    return;
+  }
+
+  const total = getCartTotal();
+  const itemNames = items
+    .map((item) => `${item.name} × ${item.qty}`)
+    .join(", ");
 
   pendingOrder = {
     customerName,
-    itemName: selection.name,
-    quantity,
+    itemName: itemNames,
+    items,
+    quantity: items.reduce((sum, item) => sum + item.qty, 0),
     total,
     placedAt: new Date().toISOString()
   };
 
-  modalSummary.textContent =
-    `${selection.name} × ${quantity} — ${formatPrice(total)}`;
-
+  modalSummary.textContent = `${itemNames} — ${formatPrice(total)}`;
   modal.showModal();
 });
 
@@ -271,8 +389,32 @@ modal.addEventListener("close", () => {
 });
 
 // Save only after confirmation
+function showReceipt(order) {
+  find("#receipt-customer").textContent = order.customerName;
+  find("#receipt-date").textContent = new Date(order.placedAt).toLocaleString();
+  find("#receipt-total").textContent = formatPrice(order.total);
+  const list = find("#receipt-items");
+  list.replaceChildren();
+  for (const item of order.items) {
+    const row = document.createElement("li");
+    row.className = "receipt-columns";
+    for (const value of [item.name, item.qty, formatPrice(item.price), formatPrice(item.price * item.qty)]) {
+      const cell = document.createElement("span");
+      cell.textContent = value;
+      row.append(cell);
+    }
+    list.append(row);
+  }
+  find("#receipt-modal").showModal();
+}
+
+find("#close-receipt").addEventListener("click", () => find("#receipt-modal").close());
+find("#print-receipt").addEventListener("click", () => window.print());
+
 confirmOrder.addEventListener("click", () => {
   if (!pendingOrder) return;
+
+  const confirmedOrder = pendingOrder;
 
   orders.push(pendingOrder);
 
@@ -287,9 +429,12 @@ confirmOrder.addEventListener("click", () => {
     `Order confirmed! Total: ${formatPrice(pendingOrder.total)}`;
 
   modal.close();
+  clearCart();
+  renderCart();
   orderForm.reset();
   updateBill();
-  showToast("Added to cart!");
+  showToast("Order confirmed!");
+  showReceipt(confirmedOrder);
 });
 
 find("#clear-orders").addEventListener("click", () => {
