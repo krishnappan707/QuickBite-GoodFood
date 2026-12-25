@@ -272,11 +272,25 @@ function renderCart() {
   find("#cart-total").textContent = formatPrice(getCartTotal());
 }
 
+function fieldError(input, errorId, message = "") {
+  find(errorId).textContent = message;
+  input.setAttribute("aria-invalid", String(Boolean(message)));
+}
+
+for (const [input, errorId] of [
+  [find("#customer-name"), "#name-error"],
+  [foodSelect, "#item-error"],
+  [quantityInput, "#quantity-error"]
+]) {
+  input.addEventListener("input", () => fieldError(input, errorId));
+  input.addEventListener("change", () => fieldError(input, errorId));
+}
+
 find("#add-to-cart").addEventListener("click", () => {
   const nameInput = find("#customer-name");
   const customerName = nameInput.value.trim();
   if (!customerName) {
-    feedback.textContent = "Enter your name before adding to the cart.";
+    fieldError(nameInput, "#name-error", "Enter your name before adding to the cart.");
     nameInput.focus();
     return;
   }
@@ -284,7 +298,8 @@ find("#add-to-cart").addEventListener("click", () => {
   const qty = Number(quantityInput.value);
 
   if (!item || !Number.isInteger(qty) || qty < 1 || qty > 99) {
-    feedback.textContent = "Select an item and enter a valid quantity.";
+    fieldError(foodSelect, "#item-error", item ? "" : "Select a menu item or combo.");
+    fieldError(quantityInput, "#quantity-error", Number.isInteger(qty) && qty >= 1 && qty <= 99 ? "" : "Enter a whole number from 1 to 99.");
     return;
   }
 
@@ -338,7 +353,12 @@ orderForm.addEventListener("submit", (event) => {
   const customerName = getCartCustomer();
 
   if (!customerName || items.length === 0) {
-    feedback.textContent = "Enter your name and add at least one item.";
+    if (!customerName) {
+      const nameInput = find("#customer-name");
+      fieldError(nameInput, "#name-error", "Enter your name to place the order.");
+      nameInput.focus();
+    }
+    if (!items.length) feedback.textContent = "Add at least one item to your cart.";
     return;
   }
 

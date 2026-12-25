@@ -1404,3 +1404,6 @@ h2 {
   #receipt-modal::backdrop, .no-print { display: none !important; }
   .receipt-content { padding: 16px; }
 }
+.field-error { color: #b94743; font-size: .875rem; margin: 0; }
+.field-error:empty { display: none; }
+[aria-invalid="true"] { border-color: #b94743; }
