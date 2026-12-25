@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Account | QuickBite</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="./css/login.css" />
+  </head>
+  <body class="account-page">
+    <main class="account-card">
+      <button type="button" class="account-theme-toggle" id="account-theme-toggle">Dark mode</button>
+      <aside class="account-feature" aria-label="QuickBite welcome">
+        <span class="account-illustration" aria-hidden="true">☕</span>
+        <p class="account-feature-title">A little joy<br />in every bite<span>.</span></p>
+        <p>Discover your favourite cafe picks at QuickBite.</p>
+      </aside>
+      <section class="account-form-panel">
+      <p class="account-brand">QuickBite<span>.</span></p>
+      <p class="account-eyebrow">YOUR CAFE ACCOUNT</p>
+      <h1 id="account-title">Welcome to QuickBite</h1>
+      <p id="account-intro">Sign in to continue to your menu.</p>
+      <form id="account-form">
+        <label for="account-email">Email address</label>
+        <input id="account-email" type="email" autocomplete="email" placeholder="you@example.com" required />
+        <label for="account-password">Password</label>
+        <input id="account-password" type="password" autocomplete="current-password" required />
+        <button class="account-submit" id="account-submit" type="submit">Login</button>
+        <div class="account-switch" aria-label="Account mode">
+          <button type="button" id="signup-mode" aria-pressed="false">New customer? Sign up</button>
+          <button type="button" id="login-mode" aria-pressed="true" hidden>Back to login</button>
+        </div>
+        <p id="account-message" role="status"></p>
+      </form>
+      </section>
+    </main>
+    <script type="module" src="./js/login-ui.js"></script>
+  </body>
+</html>
