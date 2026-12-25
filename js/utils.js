@@ -21,6 +21,7 @@ export function formatMenuItem(row) {
   return {
     id: row.id,
     name: row.name,
+    description: row.description ?? details?.description ?? "",
     price: Number(row.price),
     available: row.is_available ?? row.available,
     category: details?.category ?? "Other",
