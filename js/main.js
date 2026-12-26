@@ -11,6 +11,9 @@ import {
 import { fetchMenu } from "./api.js";
 import { renderMenuCards, renderFilters } from "./ui.js";
 import { formatPrice, calculateTotal } from "./utils.js";
+import { saveOrder } from "./save-order.js";
+import { requireSession } from "./auth.js";
+import { logout } from "./auth.js";
 
 let menuItems = [];
 let selectedCategory = "All";
@@ -169,6 +172,8 @@ function setTheme(theme) {
 themeToggle.addEventListener("click", () => {
   setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
 });
+
+find(".sign-out-button")?.addEventListener("click", logout);
 
 function loadOrders() {
   try {
@@ -431,24 +436,33 @@ function showReceipt(order) {
 find("#close-receipt").addEventListener("click", () => find("#receipt-modal").close());
 find("#print-receipt").addEventListener("click", () => window.print());
 
-confirmOrder.addEventListener("click", () => {
+confirmOrder.addEventListener("click", async () => {
   if (!pendingOrder || confirmOrder.disabled) return;
+
+  const session = await requireSession();
+  if (!session) return; // already redirected to login.html
 
   const confirmedOrder = pendingOrder;
   confirmOrder.disabled = true;
   confirmOrder.textContent = "Saving...";
+
   try {
+    const orderId = await saveOrder(session.user.id, { items: confirmedOrder.items });
+    confirmedOrder.orderId = orderId;
+
     const updatedOrders = [...orders, confirmedOrder];
     localStorage.setItem("quickbite-orders", JSON.stringify(updatedOrders));
     orders = updatedOrders;
   } catch (error) {
     modalSummary.textContent = "Could not save your order. Please try again.";
     console.error(error);
-    return;
-  } finally {
     confirmOrder.disabled = false;
     confirmOrder.textContent = "Confirm order";
+    return;
   }
+
+  confirmOrder.disabled = false;
+  confirmOrder.textContent = "Confirm order";
 
   renderOrders();
 
