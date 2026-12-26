@@ -447,7 +447,10 @@ confirmOrder.addEventListener("click", async () => {
   confirmOrder.textContent = "Saving...";
 
   try {
-    const orderId = await saveOrder(session.user.id, { items: confirmedOrder.items });
+    const orderId = await saveOrder(session.user.id, {
+      items: confirmedOrder.items,
+      customerName: confirmedOrder.customerName
+    });
     confirmedOrder.orderId = orderId;
 
     const updatedOrders = [...orders, confirmedOrder];

@@ -7,6 +7,7 @@ export function buildOrderData(order) {
 
   return {
     order: {
+      customer_name: order.customerName,
       status: "pending",
       total_amount: items.reduce((total, item) => total + item.qty * item.unit_price, 0)
     },

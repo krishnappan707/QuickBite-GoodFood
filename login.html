@@ -30,10 +30,46 @@
           <button type="button" id="signup-mode" aria-pressed="false">New customer? Sign up</button>
           <button type="button" id="login-mode" aria-pressed="true" hidden>Back to login</button>
         </div>
+        <button class="admin-login-preview" id="admin-mode" type="button">Admin Login</button>
         <p id="account-message" role="status"></p>
       </form>
+      <section id="admin-form-panel" hidden aria-labelledby="admin-form-title">
+        <h1 id="admin-form-title">Admin Login</h1>
+        <p>Enter your admin email and password.</p>
+        <form class="admin-form-fields" id="admin-form">
+          <label for="admin-email">Email address</label>
+          <input id="admin-email" type="email" placeholder="admin@example.com" autocomplete="username" required />
+          <label for="admin-password">Password</label>
+          <input id="admin-password" type="password" autocomplete="current-password" required />
+          <button class="account-submit" id="admin-submit" type="submit">Login</button>
+          <button class="admin-login-preview" id="admin-back" type="button">Back to customer login</button>
+          <p id="admin-preview-message" role="status" hidden></p>
+        </form>
+      </section>
       </section>
     </main>
     <script type="module" src="./js/login-ui.js"></script>
+    <script type="module" src="./js/admin-login.js"></script>
+    <script>
+      const adminPanel = document.getElementById("admin-form-panel");
+      const customerForm = document.getElementById("account-form");
+      const customerTitle = document.getElementById("account-title");
+      const customerIntro = document.getElementById("account-intro");
+      document.getElementById("admin-mode").addEventListener("click", () => {
+        customerForm.hidden = true;
+        customerTitle.hidden = true;
+        customerIntro.hidden = true;
+        adminPanel.hidden = false;
+        document.getElementById("admin-email").focus();
+      });
+      document.getElementById("admin-back").addEventListener("click", () => {
+        adminPanel.hidden = true;
+        customerForm.hidden = false;
+        customerTitle.hidden = false;
+        customerIntro.hidden = false;
+        document.getElementById("admin-preview-message").hidden = true;
+        document.getElementById("admin-password").value = "";
+      });
+    </script>
   </body>
 </html>
