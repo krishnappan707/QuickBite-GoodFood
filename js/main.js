@@ -432,16 +432,23 @@ find("#close-receipt").addEventListener("click", () => find("#receipt-modal").cl
 find("#print-receipt").addEventListener("click", () => window.print());
 
 confirmOrder.addEventListener("click", () => {
-  if (!pendingOrder) return;
+  if (!pendingOrder || confirmOrder.disabled) return;
 
   const confirmedOrder = pendingOrder;
-
-  orders.push(pendingOrder);
-
-  localStorage.setItem(
-    "quickbite-orders",
-    JSON.stringify(orders)
-  );
+  confirmOrder.disabled = true;
+  confirmOrder.textContent = "Saving...";
+  try {
+    const updatedOrders = [...orders, confirmedOrder];
+    localStorage.setItem("quickbite-orders", JSON.stringify(updatedOrders));
+    orders = updatedOrders;
+  } catch (error) {
+    modalSummary.textContent = "Could not save your order. Please try again.";
+    console.error(error);
+    return;
+  } finally {
+    confirmOrder.disabled = false;
+    confirmOrder.textContent = "Confirm order";
+  }
 
   renderOrders();
 
